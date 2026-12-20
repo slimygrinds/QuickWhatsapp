@@ -1,7 +1,6 @@
 package com.example.quickwhatsapp
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -13,10 +12,7 @@ class ShareForwardActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val number = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE)
-            .getString(MainActivity.KEY_PHONE, "")
-            .orEmpty()
-
+        val number = PrefsStore.getActivePhone(this)
         val imageUri = if (intent?.action == Intent.ACTION_SEND &&
             intent.type?.startsWith("image/") == true
         ) {
@@ -33,18 +29,7 @@ class ShareForwardActivity : Activity() {
         }
 
         if (imageUri != null) {
-            val forward = Intent(Intent.ACTION_SEND).apply {
-                type = intent.type ?: "image/*"
-                putExtra(Intent.EXTRA_STREAM, imageUri)
-                putExtra("jid", "$number@s.whatsapp.net")
-                setPackage("com.whatsapp")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            try {
-                startActivity(forward)
-            } catch (e: ActivityNotFoundException) {
-                Toast.makeText(this, "WhatsApp is not installed", Toast.LENGTH_SHORT).show()
-            }
+            PrefsStore.openWhatsAppShare(this, imageUri, intent.type)
         }
 
         finish()
